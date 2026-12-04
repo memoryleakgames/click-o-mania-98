@@ -16,7 +16,8 @@ Classic scripts sharing `window.Clicko`; load order audio, sprites, board, distr
 - `js/main.js` – screens, HUD, layout (tile size `T` = biggest whole px that fits; sets CSS `--T`), input, loop.
   `Clicko.debug.skip(hours)` in the console jumps ahead for testing.
 - `tools/icon.html` → `icons/`, `social/card.html` → `images/social-card.png` (render with headless Edge; see
-  each file's header; if no file appears, run Edge through `Start-Process -Wait`).
+  each file's header). Edge may write the PNG a few seconds after it returns; pass a fresh
+  `--user-data-dir` if nothing appears. `social/card.html?shot` at 1200x675 = the home page picture.
 
 ## Notes
 - Phones play portrait; the arcade bar (`data-mode` bar) sits above the desktop.
