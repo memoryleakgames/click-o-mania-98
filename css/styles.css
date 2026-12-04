@@ -98,9 +98,10 @@ kbd { font: 500 0.85em var(--font); padding: 0 4px; border: 2px solid #000; back
   gap: 6px;
   padding: 6px;
   border-bottom: 3px solid #000;
+  container-type: inline-size;
 }
 .hud-item {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -111,7 +112,17 @@ kbd { font: 500 0.85em var(--font); padding: 0 4px; border: 2px solid #000; back
   min-width: 0;
 }
 .hud .label { font-size: 12px; font-weight: 500; color: #4A4F55; }
-.hud .val { font-weight: 800; font-size: clamp(14px, calc(var(--T) * 0.42), 20px); font-variant-numeric: tabular-nums; }
+.hud .val { font-weight: 800; font-size: clamp(14px, calc(var(--T) * 0.42), 20px); font-variant-numeric: tabular-nums;
+  min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+/* Score and best get the most room; combo the least. */
+.hud-item:nth-child(1), .hud-item:nth-child(3) { flex-grow: 1.4; }
+.hud-item:nth-child(2) { flex-grow: 0.7; }
+/* Narrow windows (phones): label on top, number underneath, so big scores fit. */
+@container (max-width: 440px) {
+  .hud-item { flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 7px; }
+  .hud .label { font-size: 11px; line-height: 1.2; }
+  .hud .val { line-height: 1.15; max-width: 100%; }
+}
 #combo.hot { color: #B23A2A; }
 
 .board-wrap { position: relative; line-height: 0; }

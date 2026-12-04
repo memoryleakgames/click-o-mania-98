@@ -220,6 +220,9 @@
   canvas.addEventListener("pointerleave", () => { game.hover = null; });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   document.addEventListener("pointerdown", () => game.dx.activity(), true);
+  // iPhone only counts some events as a "user gesture" for audio (touchend and click, not touchstart),
+  // so unlock sound on all of them; it's cheap once the sound is running.
+  for (const ev of ["touchend", "click", "pointerup"]) document.addEventListener(ev, () => sound.unlock(), true);
 
   $("saver").addEventListener("pointerdown", (e) => {
     e.preventDefault();

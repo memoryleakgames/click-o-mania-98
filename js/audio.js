@@ -12,11 +12,16 @@
       this.muted = false;
     }
 
-    // Browsers only allow audio after a user action, so call this from a click/keypress.
+    // Browsers only allow audio after a user action, so call this from a tap/click/keypress.
+    // iPhone needs extra care: the context must be created and resumed inside the tap, a short
+    // silent sound "wakes" the speaker, and it can drop back to "suspended"/"interrupted" later
+    // (calls, app switching), so this runs on every tap.
     unlock() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
+        // Safari 16.4+: play as media, so the ring/silent switch doesn't mute the game.
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older browsers */ }
         this.ctx = new AC();
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : VOLUME;
@@ -26,7 +31,13 @@
         const data = this.noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       }
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (this.ctx.state !== "running") {
+        this.ctx.resume().catch(() => {});
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.ctx.createBuffer(1, 1, 22050);
+        src.connect(this.ctx.destination);
+        src.start(0);
+      }
     }
 
     setMuted(m) {
