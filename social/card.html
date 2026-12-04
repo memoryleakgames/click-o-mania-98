@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  Source for the link-preview image (images/social-card.png, 1200x630) used by og:image and twitter:image.
+  To regenerate on Windows (from the game folder):
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars `
+      --virtual-time-budget=3000 --window-size=1200,630 --screenshot="$PWD\images\social-card.png" `
+      "file:///$($PWD -replace '\\','/')/social/card.html"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Click-o-Mania '98 social card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #1F6F6C; font-family: Rubik, system-ui, sans-serif; color: #FAF7F0; position: relative; }
+  .text { position: absolute; left: 64px; top: 70px; width: 560px; }
+  h1 { margin: 0; font-weight: 800; font-size: 84px; line-height: 0.98; letter-spacing: -1px; text-shadow: 5px 5px 0 #000; }
+  p { margin: 28px 0 0; font-weight: 500; font-size: 33px; line-height: 1.22; }
+  .tag { display: inline-block; margin-top: 34px; padding: 14px 22px; background: #FFC845; color: #000; font-weight: 700;
+         font-size: 27px; border: 3px solid #000; box-shadow: 5px 5px 0 #000; }
+  .studio { position: absolute; left: 64px; bottom: 40px; font-weight: 700; font-size: 24px; display: flex; align-items: center; gap: 12px; }
+  .studio img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .win { position: absolute; background: #EFE7D3; border: 3px solid #000; box-shadow: 6px 6px 0 #000; color: #1E2328; }
+  .bar { background: #4C5966; color: #fff; font-weight: 700; font-size: 20px; padding: 6px 10px; border-bottom: 3px solid #000;
+         display: flex; justify-content: space-between; }
+  .bar b { border: 2px solid #000; background: #EFE7D3; color: #000; padding: 0 8px; font-size: 16px; }
+  .game { right: 70px; top: 40px; }
+  .game canvas { display: block; }
+  .pop { right: 250px; top: 250px; width: 330px; }
+  .pop .body { padding: 14px; font-size: 22px; font-weight: 500; }
+  .pop .btns { text-align: right; padding: 0 14px 14px; }
+  .pop .btns span { display: inline-block; border: 3px solid #000; box-shadow: 3px 3px 0 #000; background: #FAF7F0; padding: 6px 16px; font-weight: 700; font-size: 20px; margin-left: 8px; }
+  .storm .bar { background: #B23A2A; }
+  #clip { position: absolute; right: 86px; top: 420px; background: #FFF8C8; border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 6px 4px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <h1>Click&#8209;o&#8209;Mania<br>'98</h1>
+    <p>Match tiles. Close the pop-ups. Ignore the paperclip. Survive the workday.</p>
+    <span class="tag">Free · plays in your browser</span>
+  </div>
+  <div class="studio"><img src="https://memoryleakgames.com/brand/icons/icon-32.png" alt="">MemoryLeak Games</div>
+
+  <div class="win game"><div class="bar">Click-o-Mania '98 <b>❚❚</b></div><canvas id="board"></canvas></div>
+  <div class="win pop storm"><div class="bar">Congratulations!! <b>✕</b></div>
+    <div class="body">You are the 1,000,000th visitor!</div>
+    <div class="btns"><span>Claim prize</span></div></div>
+  <canvas id="clip"></canvas>
+
+<script src="../js/sprites.js"></script>
+<script>
+  const K = window.Clicko;
+  const T = 56, cols = 8, rows = 9;
+  const cv = document.getElementById("board");
+  cv.width = cols * T; cv.height = rows * T;
+  const x = cv.getContext("2d");
+  x.imageSmoothingEnabled = false;
+  x.fillStyle = "#FAF7F0"; x.fillRect(0, 0, cv.width, cv.height);
+  // A fixed, hand-picked layout so the card always looks the same.
+  const layout = [
+    "........",
+    "1...2...",
+    "13..2..4",
+    "13.32.04",
+    "1302240.",
+    "33022411",
+    "40122013",
+    "44110233",
+    "21133002",
+  ];
+  layout.forEach((r, ry) => [...r].forEach((ch, rx) => {
+    if (ch === ".") return;
+    const col = K.COLORS[+ch];
+    const px = rx * T, py = ry * T;
+    x.fillStyle = "#000"; x.fillRect(px + 2, py + 2, T - 4, T - 4);
+    x.fillStyle = col.fill; x.fillRect(px + 6, py + 6, T - 12, T - 12);
+    const s = K.sprite(K.ICONS[col.icon], 3);
+    x.drawImage(s, px + (T - s.width) / 2, py + (T - s.height) / 2);
+  }));
+  const clip = document.getElementById("clip");
+  const body = K.sprite(K.CLIP, 4), face = K.sprite(K.FACE.open, 4);
+  clip.width = body.width + 8; clip.height = body.height;
+  const c = clip.getContext("2d");
+  c.drawImage(body, 4, 0); c.drawImage(face, 4, 24);
+</script>
+</body>
+</html>

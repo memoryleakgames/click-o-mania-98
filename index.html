@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Click-o-Mania '98 · MemoryLeak Games</title>
+  <meta name="description" content="A totally legitimate puzzle game from 1998. Match tiles, close the pop-ups, ignore the paperclip and survive the workday.">
+  <meta name="theme-color" content="#1F6F6C">
+  <!-- Lets phones add the game to the home screen and open it full screen like an app. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://memoryleakgames.com/click-o-mania-98/">
+  <meta property="og:title" content="Click-o-Mania '98">
+  <meta property="og:description" content="A totally legitimate puzzle game from 1998. Match tiles, close the pop-ups, ignore the paperclip.">
+  <meta property="og:image" content="https://memoryleakgames.com/click-o-mania-98/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Click-o-Mania '98: a late-90s desktop full of coloured icon tiles, pop-up windows and a paperclip assistant.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Click-o-Mania '98">
+  <meta name="twitter:description" content="Match tiles, close the pop-ups, ignore the paperclip.">
+  <meta name="twitter:image" content="https://memoryleakgames.com/click-o-mania-98/images/social-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <ul class="desk-icons" id="desk-icons" aria-hidden="true"></ul>
+
+    <section class="win game-win" id="game-win" aria-label="Click-o-Mania '98">
+      <div class="win-title">
+        <canvas class="title-icon" id="title-icon" width="12" height="12" aria-hidden="true"></canvas>
+        <span>Click-o-Mania '98</span>
+        <button type="button" class="win-x" id="pause-btn" aria-label="Pause (P)">❚❚</button>
+      </div>
+      <div class="hud">
+        <div class="hud-item"><span class="label">Score</span><span class="val" id="score">0</span></div>
+        <div class="hud-item"><span class="label">Combo</span><span class="val" id="combo">×1</span></div>
+        <div class="hud-item"><span class="label">Best</span><span class="val" id="best">0</span></div>
+      </div>
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="board" role="img" aria-label="Game board: a grid of coloured desktop icons"></canvas>
+        <div class="hourglass" aria-hidden="true">⌛</div>
+      </div>
+      <div class="statusbar">
+        <span class="status" id="status" aria-live="polite">Ready.</span>
+        <span class="next" title="Next row"><span class="label">Next row</span><span class="next-bar"><span id="next-fill"></span></span></span>
+      </div>
+    </section>
+
+    <!-- Start screen -->
+    <div class="scrim" id="welcome">
+      <section class="win dialog" role="dialog" aria-labelledby="welcome-h">
+        <div class="win-title"><span id="welcome-h">Welcome to Click-o-Mania '98</span></div>
+        <div class="dialog-body">
+          <p class="lead">Your shift runs <b>9:00 to 5:00</b>. Tap a group of <b>3 or more</b> matching icons to clear it.
+            New rows keep pushing up from the bottom. If the pile reaches the top, the computer crashes.</p>
+          <ul class="legend" id="legend"></ul>
+          <p>Big groups score much more. Every hour it gets faster, and the computer gets more “helpful”.</p>
+          <p class="keys">Mouse or touch. Keyboard: arrows + Space, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</p>
+          <p class="best-line" id="best-line" hidden></p>
+          <div class="dialog-buttons">
+            <button type="button" class="btn primary" id="start-btn">Start work ▶</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Pause -->
+    <div class="scrim" id="pause" hidden>
+      <section class="win dialog" role="dialog" aria-labelledby="pause-h">
+        <div class="win-title"><span id="pause-h">Lunch break</span></div>
+        <div class="dialog-body">
+          <p>The clock has stopped. Nobody is watching.</p>
+          <div class="dialog-buttons">
+            <button type="button" class="btn primary" id="resume-btn">Back to work</button>
+            <button type="button" class="btn" id="restart-btn">Start the day over</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5 PM -->
+    <div class="scrim" id="clockout" hidden>
+      <section class="win dialog" role="dialog" aria-labelledby="clockout-h">
+        <div class="win-title"><span id="clockout-h">It's 5:00 PM</span></div>
+        <div class="dialog-body">
+          <p class="lead">You survived the workday! <b>+1,000</b> clock-out bonus.</p>
+          <p>Clock out now with <b id="clockout-score">0</b> points, or work overtime for more. Overtime only ends one way.</p>
+          <div class="dialog-buttons">
+            <button type="button" class="btn primary" id="clockout-btn">Clock out</button>
+            <button type="button" class="btn" id="overtime-btn">Work overtime</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Shift report -->
+    <div class="scrim" id="report" hidden>
+      <section class="win dialog" role="dialog" aria-labelledby="report-h">
+        <div class="win-title"><span id="report-h">Shift report</span></div>
+        <div class="dialog-body">
+          <p class="lead" id="report-lead"></p>
+          <p class="big-score"><span id="report-score">0</span> <span class="tag" id="report-best" hidden>New best!</span></p>
+          <dl class="facts" id="report-facts"></dl>
+          <div class="dialog-buttons">
+            <button type="button" class="btn primary" id="again-btn">Reboot and play again</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <button type="button" class="begin" id="begin-btn" aria-label="Begin menu (pause)">
+      <canvas id="begin-icon" width="12" height="12" aria-hidden="true"></canvas>Begin
+    </button>
+    <span class="task">Click-o-Mania '98</span>
+    <div class="tray">
+      <button type="button" class="mute" id="mute-btn" aria-pressed="false" aria-label="Sound on (M)">🔊</button>
+      <span class="clock" id="clock">9:00 AM</span>
+    </div>
+  </div>
+
+  <!-- Screensaver (1 PM onwards) -->
+  <canvas class="saver" id="saver" hidden aria-label="Screensaver. Tap to wake up."></canvas>
+
+  <!-- The crash screen -->
+  <div class="crash" id="crash" hidden role="alert">
+    <div class="crash-inner">
+      <p class="crash-title">Click-o-Mania '98</p>
+      <p>A fatal pile-up has occurred at <span id="crash-time">9:00 AM</span>. The current workday will be terminated.</p>
+      <p>* The icons reached the top of the screen.<br>* Nobody saved their work.</p>
+      <p class="crash-press">Press any key or tap to continue <span class="blink">_</span></p>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/distractions.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a791e67596e4e0abd8a92e2fd5c1e85"}'></script>
+</body>
+</html>

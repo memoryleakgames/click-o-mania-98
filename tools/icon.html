@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+  Source for the game's home-screen icons and favicon (icons/icon-*.png): four tiles from the game.
+  ?s=SIZE sets the size; ?bg=0 leaves the background transparent (favicon).
+  To regenerate on Windows (from the game folder), for each size 512, 192, 180 and 32:
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars `
+      --default-background-color=00000000 --window-size=512,512 --screenshot="$PWD\icons\icon-512.png" `
+      "file:///$($PWD -replace '\','/')/tools/icon.html?s=512"
+-->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/sprites.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const S = +(q.get("s") || 512), bg = q.get("bg") !== "0";
+  const cv = document.getElementById("c"); cv.width = cv.height = S;
+  const x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
+  // 2x2 tiles of 14 units (1 black border + 12 colour/icon + 1 border), on a grid of G units.
+  const G = bg ? 40 : 28, u = Math.floor(S / G), off = Math.floor((S - 28 * u) / 2);
+  if (bg) { x.fillStyle = "#1F6F6C"; x.fillRect(0, 0, S, S); }
+  const C = window.Clicko.COLORS;
+  [[0, 0, C[0]], [14, 0, C[1]], [0, 14, C[2]], [14, 14, C[3]]].forEach(([tx, ty, col]) => {
+    const px = off + tx * u, py = off + ty * u;
+    x.fillStyle = "#000"; x.fillRect(px, py, 14 * u, 14 * u);
+    x.fillStyle = col.fill; x.fillRect(px + u, py + u, 12 * u, 12 * u);
+    x.drawImage(window.Clicko.sprite(window.Clicko.ICONS[col.icon], u), px + u, py + u);
+  });
+</script></body></html>

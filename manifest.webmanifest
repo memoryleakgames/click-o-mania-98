@@ -1,0 +1,14 @@
+{
+  "name": "Click-o-Mania '98",
+  "short_name": "Click-o-Mania",
+  "description": "A totally legitimate puzzle game from 1998. Match tiles, close the pop-ups, ignore the paperclip.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1F6F6C",
+  "theme_color": "#1F6F6C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
