@@ -13,7 +13,7 @@
     { h: 2, key: "clip", tip: "11 AM: the assistant would like to help. It will not help." },
     { h: 3, key: "toolbar", tip: "Noon: a toolbar installed itself. It lowers the ceiling. Uninstall it!" },
     { h: 4, key: "saver", tip: "1 PM: stop clicking for 4 seconds and the screensaver kicks in." },
-    { h: 5, key: "glitch", tip: "2 PM: low memory. Some tiles lose their colour. Read the icons." },
+    { h: 5, key: "glitch", tip: "2 PM: low memory. Some tiles lose their color. Read the icons." },
     { h: 6, key: "dialup", tip: "3 PM: the dial-up keeps dropping. You score half while offline." },
     { h: 7, key: "storm", tip: "4 PM: pop-up storm. Closing one can open two more." },
   ];
@@ -24,7 +24,7 @@
     { title: "System", icon: "floppy", text: "Download more RAM?", buttons: ["Yes", "Yes"] },
     { title: "Group chat", icon: "envelope", text: "214 unread messages in “Fam 🎉”.", buttons: ["Mark read"] },
     { title: "Reminder", icon: "folder", text: "Rent is due. This one isn't a pop-up, it's real.", buttons: ["OK"] },
-    { title: "Printer", icon: "floppy", text: "Out of magenta. Your black-and-white page has been cancelled.", buttons: ["OK"] },
+    { title: "Printer", icon: "floppy", text: "Out of magenta. Your black-and-white page has been canceled.", buttons: ["OK"] },
     { title: "Update available", icon: "cd", text: "Click-o-Mania '99 is out! Restart now?", buttons: ["Later", "Later"] },
     { title: "Houseplant", icon: "plant", text: "Your houseplant has entered its dramatic era.", buttons: ["Water it"] },
     { title: "Confirm", icon: "folder", text: "Are you sure you want to be sure?", buttons: ["Yes", "Sure"] },
@@ -43,7 +43,7 @@
   const CLIP_LINES = [
     "It looks like you're trying to match tiles! Would you like help?",
     "It looks like you're trying to work. Would you like to stop?",
-    "It looks like you're writing a resignation letter. Shall I make it angrier?",
+    "It looks like you're writing a resignation letter. Want me to make it angrier?",
     "Tip: tiles are easier to match if you match them.",
     "I'm back! Did you miss me? You can't uninstall me.",
     "It looks like you're trying to clock out early.",
@@ -346,7 +346,7 @@
       this.game.glitchSeed = Math.floor(Math.random() * 1000);
       this.wrap.classList.add("glitching");
       setTimeout(() => this.wrap.classList.remove("glitching"), 500);
-      this.game.status("Low memory. Some tiles have lost their colour.", 3);
+      this.game.status("Low memory. Some tiles have lost their color.", 3);
       S().glitch();
     }
 

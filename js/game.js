@@ -216,7 +216,7 @@
         const kind = Math.random() < 0.5 ? "bin" : "broom";
         this.board.dropPower(kind);
         this.status(kind === "bin" ? "Recycle bin dropped in: tap it to clear the tiles around it." :
-          "Disk cleanup dropped in: tap it to clear the most common colour.", 3);
+          "Disk cleanup dropped in: tap it to clear the most common color.", 3);
       }
     }
 
