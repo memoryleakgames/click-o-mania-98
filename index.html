@@ -66,10 +66,12 @@
             New rows keep pushing up from the bottom. If the pile reaches the top, the computer crashes.</p>
           <ul class="legend" id="legend"></ul>
           <p>Big groups score much more. Every hour it gets faster, and the computer gets more “helpful”.</p>
-          <p class="keys">Mouse or touch. Keyboard: arrows + Space, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</p>
+          <p class="keys">Mouse or touch. Keyboard: arrows + Space, <kbd>X</kbd> closes a pop-up, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</p>
           <p class="best-line" id="best-line" hidden></p>
           <div class="dialog-buttons">
             <button type="button" class="btn primary" id="start-btn">Start work ▶</button>
+            <button type="button" class="btn" data-ml-help>How to play</button>
+            <button type="button" class="btn" data-ml-settings>Settings</button>
           </div>
         </div>
       </section>
@@ -83,7 +85,10 @@
           <p>The clock has stopped. Nobody is watching.</p>
           <div class="dialog-buttons">
             <button type="button" class="btn primary" id="resume-btn">Back to work</button>
+            <button type="button" class="btn" data-ml-help>How to play</button>
+            <button type="button" class="btn" data-ml-settings>Settings</button>
             <button type="button" class="btn" id="restart-btn">Start the day over</button>
+            <button type="button" class="btn" id="quit-btn">Quit to title</button>
           </div>
         </div>
       </section>
@@ -114,6 +119,7 @@
           <dl class="facts" id="report-facts"></dl>
           <div class="dialog-buttons">
             <button type="button" class="btn primary" id="again-btn">Reboot and play again</button>
+            <button type="button" class="btn" id="title-btn" data-ml-back>Title screen</button>
           </div>
         </div>
       </section>
@@ -140,7 +146,7 @@
       <p class="crash-title">Click-o-Mania '98</p>
       <p>A fatal pile-up has occurred at <span id="crash-time">9:00 AM</span>. The current workday will be terminated.</p>
       <p>* The icons reached the top of the screen.<br>* Nobody saved their work.</p>
-      <p class="crash-press">Press any key or tap to continue <span class="blink">_</span></p>
+      <p class="crash-press">Press any key or button, or tap, to continue <span class="blink">_</span></p>
     </div>
   </div>
 
@@ -149,6 +155,8 @@
   <script src="js/board.js"></script>
   <script src="js/distractions.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/menus.js"></script>
   <script src="js/main.js"></script>
   <script src="https://memoryleakgames.com/brand/arcade-bar.js" defer></script>
   <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>

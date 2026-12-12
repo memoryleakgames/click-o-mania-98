@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const sound = C.sound;
   const BEST_KEY = "clicko98.best";
-  const MUTE_KEY = "clicko98.muted";
+  const touchFirst = window.matchMedia("(pointer: coarse)").matches;
 
   const ui = {
     statusTimer: 0,
@@ -30,6 +30,7 @@
       $("status").textContent = "Not responding…";
       ui.statusTimer = secs + 0.6;
       setTimeout(() => w.classList.remove("frozen"), secs * 1000);
+      input.rumble(undefined, 120, 0.4);
     },
     clockOut() {
       $("clockout-score").textContent = game.score.toLocaleString("en-US");
@@ -47,6 +48,7 @@
         $("crash").hidden = false;
         crashShownAt = performance.now();
         pending = r;
+        input.rumble(undefined, 400, 0.9);
       }
     },
   };
@@ -106,6 +108,18 @@
     game.state = "play";
   }
 
+  function toTitle() {
+    game.reset();
+    game.dx.reset();
+    game.state = "title";
+    game.cursor.show = false;
+    ui.score(0, 1);
+    ui.clock("9:00 AM");
+    ui.statusTimer = 0.01;
+    show("welcome");
+    $("start-btn").focus();
+  }
+
   function report(r) {
     $("crash").hidden = true;
     pending = null;
@@ -146,6 +160,7 @@
     const desk = $("desktop");
     const win = $("game-win");
     const wrap = $("board-wrap");
+    win.style.width = "max-content"; // measure the frame on its own (on a TV the score sits beside the board)
     const availW = desk.clientWidth;
     const availH = desk.clientHeight;
     const chromeW = win.offsetWidth - wrap.offsetWidth;
@@ -154,12 +169,13 @@
     let T = Math.floor(Math.min((availW - chromeW - pad * 2 - 5) / C.COLS, (availH - chromeH - pad * 2 - 5) / C.ROWS));
     T = Math.max(22, Math.min(64, T));
     document.documentElement.style.setProperty("--T", T + "px");
+    document.documentElement.style.setProperty("--bar-zoom", Math.min(game.dx.zoom || 1, T / 34).toFixed(3));
     game.resize(T, Math.min(3, window.devicePixelRatio || 1));
     // The window hugs the board; the HUD and status bar squeeze to fit.
     win.style.width = C.COLS * T + chromeW + "px";
     game.dx.relayout();
     const side = (availW - win.offsetWidth) / 2;
-    $("desk-icons").hidden = side < 120;
+    $("desk-icons").hidden = side < 120 * Math.min(1.5, game.dx.zoom || 1);
   }
 
   // ---------- Pixel icons in the HTML ----------
@@ -235,43 +251,53 @@
   $("again-btn").addEventListener("click", startGame);
   $("restart-btn").addEventListener("click", startGame);
   $("resume-btn").addEventListener("click", resume);
+  $("quit-btn").addEventListener("click", toTitle);
+  $("title-btn").addEventListener("click", toTitle);
   $("pause-btn").addEventListener("click", () => (game.state === "paused" ? resume() : pause()));
   $("begin-btn").addEventListener("click", () => (game.state === "paused" ? resume() : pause()));
   $("clockout-btn").addEventListener("click", () => game.clockOut());
   $("overtime-btn").addEventListener("click", () => { show(null); game.keepWorking(); });
 
-  function setMuted(m) {
-    sound.setMuted(m);
+  function showMuted(m) {
     const b = $("mute-btn");
     b.textContent = m ? "🔇" : "🔊";
     b.setAttribute("aria-pressed", String(m));
     b.setAttribute("aria-label", m ? "Sound off (M)" : "Sound on (M)");
-    try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch (e) { /* ignore */ }
   }
-  $("mute-btn").addEventListener("click", () => { sound.unlock(); setMuted(!sound.muted); });
+  $("mute-btn").addEventListener("click", () => { sound.unlock(); menus.mute(); });
+
+  // The press that wakes the computer, or leaves the crash screen, does nothing else.
+  function wake() {
+    if (menus.top()) return false;
+    if (game.dx.saverOn) { game.dx.stopSaver(); return true; }
+    if (!$("crash").hidden) { dismissCrash(); return true; }
+    return false;
+  }
+  function moveCursor(dx, up) {
+    const c = game.cursor;
+    if (c.show) {
+      c.x = Math.max(0, Math.min(C.COLS - 1, c.x + dx));
+      c.i = Math.max(0, Math.min(C.ROWS - 1, c.i + up));
+    }
+    c.show = true;
+  }
 
   document.addEventListener("keydown", (e) => {
     sound.unlock();
+    if (menus.top()) return;
     game.dx.activity();
-    if (game.dx.saverOn) { game.dx.stopSaver(); e.preventDefault(); return; }
-    if (!$("crash").hidden) { dismissCrash(); e.preventDefault(); return; }
-    const k = e.key;
-    if (k === "m" || k === "M") return setMuted(!sound.muted);
-    if (k === "p" || k === "P" || k === "Escape") {
-      if (game.state === "play") pause();
-      else if (game.state === "paused") resume();
-      return;
-    }
-    if (game.state !== "play") return;
+    if (wake()) { e.preventDefault(); e.stopPropagation(); return; }
+    if (game.state !== "play" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key; // Esc, P, M and H: js/input.js and js/menus.js
     const c = game.cursor;
-    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    if (moves[k]) {
+    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1],
+      a: [-1, 0], d: [1, 0], w: [0, 1], s: [0, -1] };
+    const m = moves[k.length === 1 ? k.toLowerCase() : k];
+    if (m) {
       e.preventDefault();
-      if (c.show) {
-        c.x = Math.max(0, Math.min(C.COLS - 1, c.x + moves[k][0]));
-        c.i = Math.max(0, Math.min(C.ROWS - 1, c.i + moves[k][1]));
-      }
-      c.show = true;
+      moveCursor(m[0], m[1]);
+    } else if (k === "x" || k === "X") {
+      if (!e.repeat) game.dx.closeTop();
     } else if (k === " " || k === "Enter") {
       // Space/Enter on a focused button should press that button, not the board.
       if (document.activeElement && document.activeElement.tagName === "BUTTON" && !c.show) return;
@@ -281,7 +307,66 @@
     }
   });
 
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  // ---------- Controllers, How to play and Settings (studio standard: js/input.js and js/menus.js) ----------
+  const input = window.ML.input.create({
+    actions: {
+      move: { keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyS", "KeyA", "KeyD"], pad: [12, 13, 14, 15], label: "Move the cursor" },
+      confirm: { keys: ["Space", "Enter"], pad: [0], label: "Clear a group", touch: "Tap it" },
+      close: { keys: ["KeyX"], pad: [1], label: "Close the newest window", touch: "Tap its button" },
+      pause: { keys: ["Escape", "KeyP"], pad: [9], label: "Pause", touch: "❚❚ or Begin" },
+      help: { keys: ["KeyH", "Slash"], pad: [8], label: "How to play" },
+      mute: { keys: ["KeyM"], pad: [], label: "Sound on or off", touch: "Sound button" },
+    },
+    // Phones fire stray blurs, so there only a hidden page or a controller pauses the game.
+    onPause() { if (document.hidden || !touchFirst || input.device() === "pad") pause(); },
+    onPauseKey() {
+      if (menus.top() || wake()) return;
+      if (game.state === "paused") resume();
+      else pause();
+    },
+    onMenuBack() { resume(); },
+  });
+  const BUTTONS = ["up", "down", "left", "right", "confirm", "back", "pause", "help", "second", "prev", "next"];
+  let heldDir = null, repeatAt = 0;
+  const menus = window.ML.menus({
+    input,
+    screen: () => SCREENS.map($).find((el) => !el.hidden) || null,
+    help: "<p>Your shift runs <b>9:00 to 5:00</b>. Clear groups of <b>3 or more</b> matching icons before the pile reaches the top.</p><ul>" +
+      "<li>Big groups score much more, and quick clears build a combo. Seven or more drops in a power tile.</li>" +
+      "<li>Tapping an icon that isn't in a group freezes the computer for a moment.</li>" +
+      "<li>Every hour it gets faster, and the computer gets more “helpful”. Close its windows for a few points.</li>" +
+      "<li>If the screensaver starts, any press wakes it.</li></ul>",
+    table: ["move", "confirm", "close", "pause", "help", "mute"],
+    oldMute: "clicko98.muted",
+    beforeOpen: pause,
+    apply(s, zoom) {
+      sound.setVolume(s.volume);
+      sound.setMuted(!s.sound);
+      showMuted(!s.sound);
+      game.shakeOn = s.shake && !window.ML.input.settings.reducedMotion();
+      game.dx.zoom = zoom;
+      layout();
+    },
+    frame(io) {
+      if (io.hit("help")) return;
+      const any = BUTTONS.some((b) => io.hit(b)), held = BUTTONS.slice(0, 4).find((b) => io.held(b)) || null;
+      if (any || held) game.dx.activity();
+      if (any && wake()) return;
+      if (game.state !== "play") return;
+      const now = performance.now();
+      if (held && (held !== heldDir || now >= repeatAt)) { // a held direction repeats
+        repeatAt = now + (held === heldDir ? 90 : 280);
+        moveCursor(held === "left" ? -1 : held === "right" ? 1 : 0, held === "up" ? 1 : held === "down" ? -1 : 0);
+      }
+      heldDir = held;
+      if (io.hit("confirm")) {
+        if (game.cursor.show) game.tap(game.cursor.x, game.cursor.i);
+        else game.cursor.show = true;
+      }
+      if (io.hit("close")) game.dx.closeTop();
+    },
+  });
+
   window.addEventListener("resize", layout);
   window.addEventListener("orientationchange", () => setTimeout(layout, 200));
 
@@ -305,7 +390,6 @@
 
   decorate();
   showBest();
-  try { setMuted(localStorage.getItem(MUTE_KEY) === "1"); } catch (e) { /* ignore */ }
   layout();
   // Rubik may arrive after the first layout; measure again once fonts are ready.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);

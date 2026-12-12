@@ -278,7 +278,7 @@
       x.imageSmoothingEnabled = false;
       x.fillStyle = "#FAF7F0";
       x.fillRect(0, 0, W, H);
-      if (this.shake > 0) x.translate(Math.round((Math.random() - 0.5) * this.shake * this.dpr), Math.round((Math.random() - 0.5) * this.shake * this.dpr));
+      if (this.shake > 0 && this.shakeOn !== false) x.translate(Math.round((Math.random() - 0.5) * this.shake * this.dpr), Math.round((Math.random() - 0.5) * this.shake * this.dpr));
 
       // Faint grid.
       x.fillStyle = "#EFE7D3";

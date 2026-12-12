@@ -274,7 +274,7 @@ kbd { font: 500 0.85em var(--font); padding: 0 4px; border: 2px solid #000; back
 .btn.primary { background: var(--sky); }
 .btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 #000; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #000; }
-.btn:focus-visible, .btn98:focus-visible, .win-x:focus-visible, .begin:focus-visible, .mute:focus-visible { outline: 3px solid var(--sunny); outline-offset: 2px; }
+.btn:focus-visible, .btn98:focus-visible, .win-x:focus-visible, .begin:focus-visible, .mute:focus-visible { outline: 4px solid var(--sunny); outline-offset: 2px; }
 .big-score { font-size: 40px; font-weight: 800; margin: 0 0 8px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tag { font-size: 14px; font-weight: 700; padding: 4px 10px; background: var(--slime); border: 3px solid #000; box-shadow: 3px 3px 0 #000; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 15px; }
@@ -357,7 +357,45 @@ kbd { font: 500 0.85em var(--font); padding: 0 4px; border: 2px solid #000; back
 .blink { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .board-wrap.glitching { animation: none; }
-  .popup { animation: none; }
+/* ---------- Settings, controllers and TV (studio standard) ---------- */
+html.ml-reduce-motion .board-wrap.glitching, html.ml-reduce-motion .popup, html.ml-reduce-motion .blink { animation: none; }
+/* Menu buttons in even columns, so the D-pad and arrow keys move between them predictably. */
+.dialog-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
+/* The buttons stay in view when a message is taller than the screen. */
+.dialog-buttons { position: sticky; bottom: 0; margin: 4px -16px -16px; padding: 10px 16px 16px; background: var(--beige); }
+@media (max-height: 420px) {
+  .dialog { width: min(600px, 100%); }
+  .scrim { padding: 4px 10px 8px; }
+  .dialog-buttons { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px 10px; padding: 4px 16px 10px; }
+  .dialog-buttons .btn { min-height: 44px; padding: 4px 6px; font-size: 15px; box-shadow: 3px 3px 0 #000; }
+  .dialog-body { padding-top: 8px; }
+}
+.dialog-buttons .btn { padding-left: 8px; padding-right: 8px; }
+/* Large and TV text zoom everything around the board (--ml-zoom, from js/menus.js); layout() fits the board to what's
+   left. Sizes based on the tile (--T) are divided back, so windows still fit the board. */
+.game-win > .win-title, .hud, .statusbar, .taskbar, .dialog, .popup, .clip-bubble, .crash-inner { zoom: var(--ml-zoom, 1); }
+.toolbar { zoom: var(--bar-zoom, 1); }
+.toolbar:not(.tall) { flex-wrap: nowrap; }
+.toolbar:not(.tall) .tb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.toolbar:not(.tall) .tb-x { flex: none; min-height: 26px; padding: 0 8px; }
+.desk-icons { zoom: min(1.5, var(--ml-zoom, 1)); }
+.popup { width: min(calc(var(--T) * 6.4 / var(--ml-zoom, 1)), 92%); }
+.popup.small { width: min(calc(var(--T) * 5 / var(--ml-zoom, 1)), 80%); }
+.popup.dial { width: min(calc(var(--T) * 7 / var(--ml-zoom, 1)), 96%); }
+.clip-bubble { max-width: calc(var(--T) * 4.6 / var(--ml-zoom, 1)); margin-bottom: calc(var(--T) * 1.2 / var(--ml-zoom, 1)); }
+@media (min-height: 600px) {
+  html.ml-tv body { padding: var(--ml-safe); }
+  html.ml-tv .btn, html.ml-tv .btn98 { min-height: 48px; }
+  html.ml-tv .popup { width: calc(var(--T) * 7.4 / var(--ml-zoom, 1)); }
+  html.ml-tv .clip-bubble { max-width: calc(var(--T) * 5.8 / var(--ml-zoom, 1)); }
+}
+/* On a TV the score and messages move beside the board, which leaves the board taller. */
+@media (min-height: 600px) and (min-aspect-ratio: 13/10) {
+  html.ml-tv .game-win { display: grid; grid-template-columns: max-content calc(190px * var(--ml-zoom, 1)); grid-template-rows: auto auto 1fr; }
+  html.ml-tv .game-win > .win-title { grid-column: 1 / -1; }
+  html.ml-tv .board-wrap { grid-column: 1; grid-row: 2 / 4; }
+  html.ml-tv .hud { grid-column: 2; grid-row: 2; flex-direction: column; border-left: 3px solid #000; }
+  html.ml-tv .hud-item { flex-direction: column; align-items: flex-start; gap: 0; }
+  html.ml-tv .statusbar { grid-column: 2; grid-row: 3; flex-direction: column; align-items: flex-start; padding: 8px; border-top: 0; border-left: 3px solid #000; font-size: 15px; }
+  html.ml-tv .statusbar .status { white-space: normal; }
 }

@@ -134,6 +134,16 @@
       if (this.on.dialup && !this.dial && (this.timers.dialup -= dt) <= 0) this.dropLine();
     }
 
+    // Keyboard X and the controller's right button close whatever opened last, one press at a time.
+    closeTop() {
+      const all = [...this.wrap.querySelectorAll(".dx")].reverse();
+      for (const w of all) {
+        const b = w.querySelector(".btn98:not(:disabled)");
+        if (b) { b.click(); return true; }
+      }
+      return false;
+    }
+
     windowCount() {
       return this.popups.length + (this.dial ? 1 : 0);
     }
@@ -161,9 +171,9 @@
     }
 
     place(w, opts) {
-      const { W, H } = this.size();
+      const { W, H } = this.size(), z = this.zoom || 1; // windows are zoomed for Large and TV text
       this.wrap.appendChild(w);
-      const ww = w.offsetWidth, wh = w.offsetHeight;
+      const ww = w.offsetWidth * z, wh = w.offsetHeight * z;
       let left, top;
       if (opts && opts.center) {
         left = (W - ww) / 2;
@@ -172,8 +182,8 @@
         left = rand(0, Math.max(0, W - ww));
         top = rand(H * 0.05, Math.max(H * 0.05, H - wh - H * 0.05));
       }
-      w.style.left = Math.round(left) + "px";
-      w.style.top = Math.round(top) + "px";
+      w.style.left = Math.round(left) / z + "px";
+      w.style.top = Math.round(top) / z + "px";
     }
 
     popup(stormChild) {
@@ -294,7 +304,7 @@
 
     setCeiling(n) {
       this.game.ceiling = n;
-      if (this.toolbar) this.toolbar.bar.style.height = n * this.game.T + "px";
+      if (this.toolbar) this.toolbar.bar.style.height = "calc(var(--T) * " + n + " / var(--bar-zoom, 1))";
       this.toolbar && this.toolbar.bar.classList.toggle("tall", n > 1);
     }
 
