@@ -120,7 +120,18 @@
     $("start-btn").focus();
   }
 
+  // The last shift report, for the Share button.
+  let lastShift = null;
+  window.MLShare($("share-btn"), () => {
+    const r = lastShift, score = r.score.toLocaleString("en-US");
+    const line = r.won && !r.overtime ? "I clocked out at 5:00 PM in Click-o-Mania '98."
+      : r.overtime ? "I worked overtime in Click-o-Mania '98 until the computer crashed at " + r.clock + "."
+      : "My computer crashed at " + r.clock + " in Click-o-Mania '98.";
+    return line + " Score: " + score + "\nhttps://memoryleakgames.com/click-o-mania-98/";
+  });
+
   function report(r) {
+    lastShift = r;
     $("crash").hidden = true;
     pending = null;
     let lead;
